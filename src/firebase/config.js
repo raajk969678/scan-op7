@@ -14,13 +14,13 @@ import {
 } from 'firebase/database';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAdiIJTBV7KQed9M2dXKkKjcc3PnMy1LEY",
-  authDomain: "fir-686b0.firebaseapp.com",
-  databaseURL: "https://fir-686b0-default-rtdb.firebaseio.com",
-  projectId: "fir-686b0",
-  storageBucket: "fir-686b0.firebasestorage.app",
-  messagingSenderId: "560056701936",
-  appId: "1:560056701936:web:47bc281c6cadeacee00335"
+  apiKey: "AIzaSyC--vQSUehzMbD98TR1aENe3GGKhkBWghA",
+  authDomain: "ui3050-e45b9.firebaseapp.com",
+  databaseURL: "https://ui3050-e45b9-default-rtdb.firebaseio.com",
+  projectId: "ui3050-e45b9",
+  storageBucket: "ui3050-e45b9.firebasestorage.app",
+  messagingSenderId: "63001370231",
+  appId: "1:63001370231:web:bfc31768005b18867bb072"
 };
 
 const app = initializeApp(firebaseConfig);
