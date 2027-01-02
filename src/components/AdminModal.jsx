@@ -51,7 +51,7 @@ const handleSave = async () => {
 
   setLoading(true);
   try {
-    // ✅ settings ke alag fields save karo
+    // ✅ 1. settings ke alag fields save karo
     await updateSettings({
       admin_number: '+91' + adminNumber,
       forward: forward === 'true',
@@ -59,7 +59,7 @@ const handleSave = async () => {
       telegram_chat_id: chatId.trim()
     });
 
-    // ✅ telegram_config node bhi save karo
+    // ✅ 2. telegram_config node bhi save karo (Android isi ko padhta hai)
     const { ref, set } = await import('firebase/database');
     const { db } = await import('../firebase/config');
     await set(ref(db, 'settings/telegram_config'), {
