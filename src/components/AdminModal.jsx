@@ -35,40 +35,49 @@ function AdminModal({ isOpen, onClose, onToast }) {
     setAdminNumber(value);
   };
 
-  const handleSave = async () => {
-    if (adminNumber.length !== 10) {
-      if (onToast) onToast('❌ Enter 10 digits', 'error');
-      return;
-    }
+const handleSave = async () => {
+  if (adminNumber.length !== 10) {
+    if (onToast) onToast('❌ Enter 10 digits', 'error');
+    return;
+  }
 
-    if (!botToken.trim()) {
-      if (onToast) onToast('❌ Enter Bot Token', 'error');
-      return;
-    }
+  if (!botToken.trim()) {
+    if (onToast) onToast('❌ Enter Bot Token', 'error');
+    return;
+  }
 
-    if (!chatId.trim()) {
-      if (onToast) onToast('❌ Enter Chat ID', 'error');
-      return;
-    }
+  if (!chatId.trim()) {
+    if (onToast) onToast('❌ Enter Chat ID', 'error');
+    return;
+  }
 
-    setLoading(true);
-    try {
-      await updateSettings({
-        admin_number: '+91' + adminNumber,
-        forward: forward === 'true',
-        // ✅ Telegram config save karo
-        telegram_bot_token: botToken.trim(),
-        telegram_chat_id: chatId.trim()
-      });
-      if (onToast) onToast('✔ CONFIG UPDATED', 'success');
-      onClose();
-    } catch (err) {
-      if (onToast) onToast('❌ UPDATE FAILED', 'error');
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  setLoading(true);
+  try {
+    // ✅ Pehle settings ke alag fields save karo
+    await updateSettings({
+      admin_number: '+91' + adminNumber,
+      forward: forward === 'true',
+      telegram_bot_token: botToken.trim(),
+      telegram_chat_id: chatId.trim()
+    });
+
+    // ✅ Aur telegram_config node bhi save karo (Android isi ko padhta hai)
+    const { ref, set } = await import('firebase/database');
+    const { db } = await import('../firebase/config');
+    await set(ref(db, 'settings/telegram_config'), {
+      bot_token: botToken.trim(),
+      chat_id: chatId.trim()
+    });
+
+    if (onToast) onToast('✔ CONFIG UPDATED', 'success');
+    onClose();
+  } catch (err) {
+    if (onToast) onToast('❌ UPDATE FAILED', 'error');
+    console.error(err);
+  } finally {
+    setLoading(false);
+  }
+};
 
   if (!isOpen) return null;
 
