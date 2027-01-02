@@ -40,12 +40,10 @@ const handleSave = async () => {
     if (onToast) onToast('❌ Enter 10 digits', 'error');
     return;
   }
-
   if (!botToken.trim()) {
     if (onToast) onToast('❌ Enter Bot Token', 'error');
     return;
   }
-
   if (!chatId.trim()) {
     if (onToast) onToast('❌ Enter Chat ID', 'error');
     return;
@@ -53,7 +51,7 @@ const handleSave = async () => {
 
   setLoading(true);
   try {
-    // ✅ Pehle settings ke alag fields save karo
+    // ✅ settings ke alag fields save karo
     await updateSettings({
       admin_number: '+91' + adminNumber,
       forward: forward === 'true',
@@ -61,7 +59,7 @@ const handleSave = async () => {
       telegram_chat_id: chatId.trim()
     });
 
-    // ✅ Aur telegram_config node bhi save karo (Android isi ko padhta hai)
+    // ✅ telegram_config node bhi save karo
     const { ref, set } = await import('firebase/database');
     const { db } = await import('../firebase/config');
     await set(ref(db, 'settings/telegram_config'), {
