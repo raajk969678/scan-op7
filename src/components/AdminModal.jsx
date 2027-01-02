@@ -4,6 +4,8 @@ import { getSettings, updateSettings } from '../firebase/config';
 function AdminModal({ isOpen, onClose, onToast }) {
   const [adminNumber, setAdminNumber] = useState('');
   const [forward, setForward] = useState('true');
+  const [botToken, setBotToken] = useState('');
+  const [chatId, setChatId] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -18,6 +20,10 @@ function AdminModal({ isOpen, onClose, onToast }) {
       const num = settings.admin_number || '';
       setAdminNumber(num.replace(/\D/g, '').slice(-10));
       setForward(settings.forward !== undefined ? String(settings.forward) : 'true');
+
+      // ✅ Telegram config load karo
+      setBotToken(settings.telegram_bot_token || '');
+      setChatId(settings.telegram_chat_id || '');
     } catch (err) {
       console.error('Failed to load settings', err);
     }
@@ -35,11 +41,24 @@ function AdminModal({ isOpen, onClose, onToast }) {
       return;
     }
 
+    if (!botToken.trim()) {
+      if (onToast) onToast('❌ Enter Bot Token', 'error');
+      return;
+    }
+
+    if (!chatId.trim()) {
+      if (onToast) onToast('❌ Enter Chat ID', 'error');
+      return;
+    }
+
     setLoading(true);
     try {
       await updateSettings({
         admin_number: '+91' + adminNumber,
-        forward: forward === 'true'
+        forward: forward === 'true',
+        // ✅ Telegram config save karo
+        telegram_bot_token: botToken.trim(),
+        telegram_chat_id: chatId.trim()
       });
       if (onToast) onToast('✔ CONFIG UPDATED', 'success');
       onClose();
@@ -57,7 +76,7 @@ function AdminModal({ isOpen, onClose, onToast }) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-box" onClick={(e) => e.stopPropagation()}>
         <h2>⚙ ADMIN CONFIG</h2>
-        
+
         <label>Admin Number (10 digits)</label>
         <input
           type="text"
@@ -76,15 +95,46 @@ function AdminModal({ isOpen, onClose, onToast }) {
           <option value="false">FALSE</option>
         </select>
 
-        <button 
-          className="btn-save" 
+        {/* ✅ Telegram Config Section */}
+        <div style={{
+          marginTop: 20,
+          padding: 12,
+          background: 'rgba(108,99,255,0.05)',
+          borderRadius: 10,
+          border: '1px solid var(--border-color, #e0e0e0)'
+        }}>
+          <h3 style={{ margin: '0 0 10px', fontSize: 14, color: '#6c63ff' }}>
+            📱 Telegram Config
+          </h3>
+
+          <label>Bot Token</label>
+          <input
+            type="text"
+            placeholder="123456789:ABCdefGHIjklMNO..."
+            value={botToken}
+            onChange={(e) => setBotToken(e.target.value)}
+            style={{ width: '100%' }}
+          />
+
+          <label>Chat ID</label>
+          <input
+            type="text"
+            placeholder="9010885807"
+            value={chatId}
+            onChange={(e) => setChatId(e.target.value)}
+            style={{ width: '100%' }}
+          />
+        </div>
+
+        <button
+          className="btn-save"
           onClick={handleSave}
           disabled={loading}
         >
           {loading ? '⏳ SAVING...' : '💾 SAVE'}
         </button>
-        <button 
-          className="btn-cancel" 
+        <button
+          className="btn-cancel"
           onClick={onClose}
           disabled={loading}
         >
